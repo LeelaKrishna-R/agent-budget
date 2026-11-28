@@ -5,7 +5,7 @@ import type { UsageInput } from './types.js';
  *
  * Supported shapes:
  *   Anthropic: response.usage.input_tokens / output_tokens / cache_read_input_tokens / cache_creation_input_tokens
- *   OpenAI:    response.usage.prompt_tokens / completion_tokens (Chat Completions)
+ *   OpenAI:    response.usage.prompt_tokens / completion_tokens (Chat Completions; Mistral's chat API uses this shape)
  *              response.usage.input_tokens / output_tokens / input_tokens_details (Responses API)
  *   Gemini:    response.usageMetadata.promptTokenCount / candidatesTokenCount (or usage_metadata.*_token_count)
  *   Normalized: already a UsageInput ({ inputTokens, outputTokens })

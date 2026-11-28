@@ -258,6 +258,23 @@ test('extracts OpenAI shape', async () => {
   assert.equal(entry.cacheReadTokens, 200);
 });
 
+test('extracts a Mistral chat response (OpenAI-compatible usage) and prices it', async () => {
+  // Mistral's chat completions return usage as { prompt_tokens, completion_tokens, total_tokens },
+  // with no prompt_tokens_details: all of it is billed at the input rate, none as cache.
+  const b = new AgentBudget({ model: 'mistral-large-latest', limitUSD: 10 });
+  await b.wrap(async () => ({
+    id: 'cmpl-e5cc70bb28c444948073e77776eb30ef',
+    object: 'chat.completion',
+    model: 'mistral-large-latest',
+    usage: { prompt_tokens: 1_000_000, completion_tokens: 500_000, total_tokens: 1_500_000 },
+  }), 'mistral-large-latest');
+  const entry = b.log()[0];
+  assert.equal(entry.inputTokens, 1_000_000);
+  assert.equal(entry.outputTokens, 500_000);
+  assert.equal(entry.cacheReadTokens, 0);
+  assert.equal(b.snapshot().usedUSD, 5);   // $2.00 per 1M input + $6.00 per 1M output x 0.5
+});
+
 test('OpenAI cached prompt tokens are billed once, not twice', async () => {
   const b = new AgentBudget({ limitUSD: 10, pricing: { 'oai-test': { input: 2, output: 8, cacheRead: 0.5 } } });
   await b.wrap(async () => ({
